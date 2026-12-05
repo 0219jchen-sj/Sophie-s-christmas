@@ -9,122 +9,75 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--cream:#fff8e9;--muted:#c5d2d2;--mint:#b6f2d5;--gold:#ffdf9a;--glass:rgba(10,24,31,.73)}
-    *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    :root{color-scheme:dark;--cream:#fff8e9;--mint:#b6f2d5}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}
     body{background:#07111a;color:var(--cream);font-family:'DM Sans','Noto Serif TC',sans-serif;user-select:none}
-    #scene{position:fixed;inset:0;z-index:0}
-    #scene canvas{display:block;width:100%;height:100%}
+    #scene{position:fixed;inset:0;z-index:0}#scene canvas{display:block;width:100%;height:100%}
     .sky{position:fixed;inset:-25%;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#102b30 0%,#091923 43%,#060d18 100%)}
     .aurora{position:absolute;width:75vw;height:52vw;min-width:700px;min-height:440px;top:-7%;left:10%;border-radius:50%;filter:blur(70px);opacity:.28;transform:rotate(-17deg);background:linear-gradient(120deg,transparent 15%,rgba(38,224,164,.12) 30%,rgba(74,237,192,.65) 45%,rgba(105,174,238,.36) 58%,rgba(174,123,238,.23) 69%,transparent 84%);animation:aurora 17s ease-in-out infinite alternate}
-    .aurora.two{width:80vw;height:35vw;top:3%;left:30%;opacity:.18;filter:blur(95px);transform:rotate(22deg);animation-duration:23s;animation-direction:alternate-reverse}
-    @keyframes aurora{from{transform:translate(-5%,0) rotate(-17deg) scale(.9)}to{transform:translate(8%,9%) rotate(-7deg) scale(1.13)}}
-    .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
-    .topbar{position:fixed;z-index:3;top:30px;left:clamp(22px,5vw,76px);right:clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-    .brand{font-size:11px;font-weight:700;letter-spacing:.23em;text-transform:uppercase;color:#e5eee7}.brand span{color:#9fe6c3}
-    .sound{pointer-events:auto;border:1px solid rgba(226,246,236,.22);border-radius:999px;background:rgba(9,24,30,.5);color:#eaf5ee;padding:10px 15px;font:500 12px 'DM Sans',sans-serif;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(12px);transition:background .2s,border-color .2s}.sound:hover{background:rgba(49,113,91,.35);border-color:rgba(182,242,213,.6)}
-    .caption{position:fixed;z-index:2;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;color:rgba(234,245,238,.68);font-size:11px;letter-spacing:.12em;text-align:center}
-    .caption i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#a7e8c9;margin:0 10px 2px}
-    #wish-label{position:fixed;z-index:4;left:50%;top:30%;transform:translate(-50%,-100%);pointer-events:none;opacity:0;max-width:min(80vw,560px);text-align:center;color:#fff4cf;font-family:'Noto Serif TC',serif;font-size:clamp(14px,2vw,20px);line-height:1.55;text-shadow:0 0 16px #f7bd61,0 0 35px rgba(255,209,111,.8);transition:opacity 1s;white-space:normal}
-    #overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(3,10,16,.22),rgba(3,10,16,.53));backdrop-filter:blur(3px);transition:opacity .7s ease,visibility .7s}
-    #overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
-    .card{position:relative;width:min(440px,100%);padding:clamp(30px,6vw,48px) clamp(24px,6vw,46px) 34px;text-align:center;border:1px solid rgba(219,244,227,.2);border-radius:26px;background:linear-gradient(145deg,rgba(19,42,46,.86),rgba(10,22,32,.88));box-shadow:0 30px 100px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(24px);animation:card-in .8s cubic-bezier(.2,.8,.2,1) both}
-    @keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .eyebrow{margin:0 0 20px;color:#a8e7c7;font-size:10px;letter-spacing:.28em;text-transform:uppercase}
-    .ornament{font-size:29px;line-height:1;margin-bottom:20px;filter:drop-shadow(0 0 13px rgba(255,218,140,.55))}
-    h1{margin:0 auto 13px;max-width:340px;font:600 clamp(23px,5vw,31px)/1.55 'Noto Serif TC',serif;letter-spacing:.04em;color:#fff8e9}
-    #hint{min-height:25px;margin:0 0 24px;color:#f5b5b3;font-size:13px;letter-spacing:.04em;transition:opacity .2s}
-    .actions{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px}
-    .choice{min-width:112px;padding:13px 22px;border-radius:999px;font:600 13px 'DM Sans','Noto Serif TC',sans-serif;letter-spacing:.06em;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-    #yes{border:1px solid rgba(199,246,218,.75);color:#08241b;background:linear-gradient(135deg,#d2f3d9,#9be4bb);box-shadow:0 7px 25px rgba(117,220,165,.18)}
-    #yes:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(117,220,165,.32)}
-    #no{border:1px solid rgba(235,244,237,.25);color:#e5eeea;background:rgba(255,255,255,.055)}
-    #wish-form{display:none;flex-direction:column;gap:12px}
-    #wish-input{width:100%;padding:14px 16px;border:1px solid rgba(255,223,154,.44);border-radius:12px;outline:none;background:rgba(0,0,0,.2);color:white;text-align:center;font:14px 'Noto Serif TC',serif;user-select:text}
-    #wish-input::placeholder{color:rgba(238,238,222,.48)}#wish-input:focus{border-color:#ffdf9a;box-shadow:0 0 0 3px rgba(255,223,154,.1)}
-    #launch{padding:14px;border:0;border-radius:999px;color:#35240d;background:linear-gradient(135deg,#ffe8b1,#f5c66c);font:700 13px 'DM Sans','Noto Serif TC',sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 8px 26px rgba(237,186,96,.18);transition:transform .2s,box-shadow .2s}#launch:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(237,186,96,.3)}
-    .footnote{margin:23px 0 0;color:rgba(226,238,229,.48);font-size:10px;letter-spacing:.08em}
-    @media(max-width:600px){.topbar{top:20px}.caption{bottom:22px;font-size:9px}.card{border-radius:22px}.aurora{min-width:520px;min-height:360px;left:-15%;top:0}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+    .aurora.two{width:80vw;height:35vw;top:3%;left:30%;opacity:.18;filter:blur(95px);transform:rotate(22deg);animation-duration:23s;animation-direction:alternate-reverse}@keyframes aurora{from{transform:translate(-5%,0) rotate(-17deg) scale(.9)}to{transform:translate(8%,9%) rotate(-7deg) scale(1.13)}}
+    .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+    .topbar{position:fixed;z-index:3;top:30px;left:clamp(22px,5vw,76px);right:clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}.brand{font-size:11px;font-weight:700;letter-spacing:.23em;text-transform:uppercase;color:#e5eee7}.brand span{color:#9fe6c3}
+    .sound{pointer-events:auto;border:1px solid rgba(226,246,236,.22);border-radius:999px;background:rgba(9,24,30,.5);color:#eaf5ee;padding:10px 15px;font:500 12px 'DM Sans',sans-serif;cursor:pointer;backdrop-filter:blur(12px)}.sound:hover{background:rgba(49,113,91,.35)}
+    .caption{position:fixed;z-index:2;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;color:rgba(234,245,238,.68);font-size:11px;letter-spacing:.12em;text-align:center}.caption i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#a7e8c9;margin:0 10px 2px}
+    #wish-label{position:fixed;z-index:4;left:50%;top:30%;transform:translate(-50%,-100%);pointer-events:none;opacity:0;max-width:min(80vw,560px);text-align:center;color:#fff4cf;font:600 clamp(14px,2vw,20px)/1.55 'Noto Serif TC',serif;text-shadow:0 0 16px #f7bd61,0 0 35px rgba(255,209,111,.8);transition:opacity 1s;white-space:normal}
+    #overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(3,10,16,.22),rgba(3,10,16,.53));backdrop-filter:blur(3px);transition:opacity .7s,visibility .7s}#overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .card{width:min(440px,100%);padding:clamp(30px,6vw,48px) clamp(24px,6vw,46px) 34px;text-align:center;border:1px solid rgba(219,244,227,.2);border-radius:26px;background:linear-gradient(145deg,rgba(19,42,46,.9),rgba(10,22,32,.92));box-shadow:0 30px 100px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(24px);animation:card-in .8s cubic-bezier(.2,.8,.2,1) both}@keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .eyebrow{margin:0 0 20px;color:#a8e7c7;font-size:10px;letter-spacing:.28em;text-transform:uppercase}.ornament{font-size:29px;line-height:1;margin-bottom:20px;filter:drop-shadow(0 0 13px rgba(255,218,140,.55))}h1{margin:0 auto 13px;max-width:340px;font:600 clamp(23px,5vw,31px)/1.55 'Noto Serif TC',serif;letter-spacing:.04em;color:#fff8e9}#hint{min-height:25px;margin:0 0 24px;color:#f5b5b3;font-size:13px;letter-spacing:.04em}
+    .actions{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px}.choice{min-width:112px;padding:13px 22px;border-radius:999px;font:600 13px 'DM Sans','Noto Serif TC',sans-serif;letter-spacing:.06em;cursor:pointer;transition:transform .2s,box-shadow .2s}.choice:focus-visible,#launch:focus-visible,.sound:focus-visible{outline:2px solid #fff1c8;outline-offset:3px}#yes{border:1px solid rgba(199,246,218,.75);color:#08241b;background:linear-gradient(135deg,#d2f3d9,#9be4bb);box-shadow:0 7px 25px rgba(117,220,165,.18)}#yes:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(117,220,165,.32)}#no{border:1px solid rgba(235,244,237,.25);color:#e5eeea;background:rgba(255,255,255,.055)}
+    #wish-form{display:none;flex-direction:column;gap:12px}#wish-input{width:100%;padding:14px 16px;border:1px solid rgba(255,223,154,.44);border-radius:12px;outline:none;background:rgba(0,0,0,.2);color:white;text-align:center;font:14px 'Noto Serif TC',serif;user-select:text}#wish-input::placeholder{color:rgba(238,238,222,.48)}#wish-input:focus{border-color:#ffdf9a;box-shadow:0 0 0 3px rgba(255,223,154,.1)}#launch{padding:14px;border:0;border-radius:999px;color:#35240d;background:linear-gradient(135deg,#ffe8b1,#f5c66c);font:700 13px 'DM Sans','Noto Serif TC',sans-serif;letter-spacing:.08em;cursor:pointer}#launch:hover{transform:translateY(-2px)}.footnote{margin:23px 0 0;color:rgba(226,238,229,.48);font-size:10px;letter-spacing:.08em}
+    @media(max-width:600px){.topbar{top:20px}.caption{bottom:22px;font-size:9px}.card{border-radius:22px}.aurora{min-width:520px;min-height:360px;left:-15%;top:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
   </style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="aurora two"></div></div>
-  <div id="scene" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="aurora two"></div></div><div id="scene" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
   <header class="topbar"><div class="brand">A little <span>Christmas</span> wish</div><button id="sound" class="sound" type="button" aria-label="開啟背景音樂">♫ <span>音樂關閉</span></button></header>
-  <div class="caption">A WINTER NIGHT <i></i> MAKE A WISH <i></i> DECEMBER 25</div>
-  <div id="wish-label" aria-live="polite"></div>
-  <main id="overlay">
-    <section class="card" aria-live="polite">
-      <p class="eyebrow">A little question for you</p><div class="ornament" aria-hidden="true">✦</div>
-      <h1 id="question">是否願意跟我一起過聖誕？</h1>
-      <p id="hint"></p>
-      <div id="choices" class="actions"><button id="yes" class="choice" type="button">願意</button><button id="no" class="choice" type="button">不要</button></div>
-      <div id="wish-form"><input id="wish-input" maxlength="40" placeholder="寫下妳的聖誕願望…" aria-label="聖誕願望"><button id="launch" type="button">✧　發射許願流星</button></div>
-      <p class="footnote">MADE WITH A LITTLE CHRISTMAS MAGIC</p>
-    </section>
-  </main>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
-  (()=>{
-    'use strict';
-    const host=document.getElementById('scene'),overlay=document.getElementById('overlay'),question=document.getElementById('question'),hint=document.getElementById('hint'),yes=document.getElementById('yes'),no=document.getElementById('no'),choices=document.getElementById('choices'),wishForm=document.getElementById('wish-form'),wishInput=document.getElementById('wish-input'),wishLabel=document.getElementById('wish-label'),soundButton=document.getElementById('sound');
-    let step=1,playing=false,audio=null,musicTimer=0,noteIndex=0,flight=null,starGlow=null,heartBurst=null,drag=null;
-    const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07131b,.012);
-    const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);camera.position.set(0,9,29);camera.lookAt(0,7,0);
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;host.appendChild(renderer.domElement);
-    scene.add(new THREE.AmbientLight(0x9bb7ca,1.15));
-    const greenLight=new THREE.PointLight(0x55e6ae,3,28);greenLight.position.set(0,7,1);scene.add(greenLight);
-    const goldLight=new THREE.PointLight(0xffc96e,2.1,32);goldLight.position.set(5,10,4);scene.add(goldLight);
-    // Snowy ground and soft winter hills.
-    const ground=new THREE.Mesh(new THREE.CircleGeometry(45,96),new THREE.MeshStandardMaterial({color:0xc9d9d5,roughness:.92,metalness:.02}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-    const hillMat=new THREE.MeshStandardMaterial({color:0xdce9e5,roughness:1});
-    for(let i=0;i<9;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),hillMat);const x=(i-4)*9;hill.scale.set(8+Math.random()*5,1.4+Math.random()*1.7,3+Math.random()*2);hill.position.set(x,.1,-17-Math.random()*7);scene.add(hill)}
-    // A spiral cone of luminous ornaments and evergreen flecks.
-    const tree=new THREE.Group();scene.add(tree);
-    const count=3900,positions=new Float32Array(count*3),colors=new Float32Array(count*3),sizes=new Float32Array(count);
-    const palette=[new THREE.Color('#a5f2cb'),new THREE.Color('#41c990'),new THREE.Color('#f4d28d'),new THREE.Color('#f28a91'),new THREE.Color('#e8f5e9')];
-    for(let i=0;i<count;i++){const u=Math.random(),y=.5+u*14.2,rad=(1-u)*5.35*(.72+Math.random()*.32),a=i*.31+Math.random()*6.28;positions[i*3]=Math.cos(a)*rad;positions[i*3+1]=y;positions[i*3+2]=Math.sin(a)*rad;const c=palette[Math.random()<.78?Math.floor(Math.random()*2):2+Math.floor(Math.random()*3)];colors.set([c.r,c.g,c.b],i*3);sizes[i]=Math.random()}
-    const treeGeo=new THREE.BufferGeometry();treeGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));treeGeo.setAttribute('color',new THREE.BufferAttribute(colors,3));
-    const treePoints=new THREE.Points(treeGeo,new THREE.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));tree.add(treePoints);
-    // Delicate light strands winding around the tree.
-    const strandPts=[];for(let i=0;i<1000;i++){const u=i/999,y=.65+u*13.9,a=u*Math.PI*18,rad=(1-u)*5.38;strandPts.push(Math.cos(a)*rad,y,Math.sin(a)*rad)}
-    const strandGeo=new THREE.BufferGeometry();strandGeo.setAttribute('position',new THREE.Float32BufferAttribute(strandPts,3));tree.add(new THREE.Line(strandGeo,new THREE.LineBasicMaterial({color:0x84e8b6,transparent:true,opacity:.3})));
-    // Golden five-point star at the tip.
-    const shape=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2===0?.92:.41,a=i*Math.PI/5+Math.PI/2,x=Math.cos(a)*r,y=Math.sin(a)*r;i===0?shape.moveTo(x,y):shape.lineTo(x,y)}shape.closePath();
-    const starMat=new THREE.MeshBasicMaterial({color:0xffe6a1,side:THREE.DoubleSide});const star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.18,bevelEnabled:true,bevelThickness:.06,bevelSize:.045,bevelSegments:2}),starMat);star.geometry.center();star.position.set(0,15.25,0);tree.add(star);
-    starGlow=new THREE.PointLight(0xffd77b,2.5,15);starGlow.position.copy(star.position);tree.add(starGlow);
-    // A few softly glowing baubles.
-    const baubleColors=[0xf1c879,0xec8590,0x9deac3,0xe9f3e7];for(let i=0;i<45;i++){const u=.1+Math.random()*.78,y=.7+u*13.5,rad=(1-u)*5.4,a=Math.random()*Math.PI*2;const bead=new THREE.Mesh(new THREE.SphereGeometry(.075+Math.random()*.055,8,8),new THREE.MeshBasicMaterial({color:baubleColors[i%baubleColors.length]}));bead.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);tree.add(bead)}
-    // Snowfall.
-    const snowCount=1400,snowPos=new Float32Array(snowCount*3),snowSpeed=new Float32Array(snowCount);for(let i=0;i<snowCount;i++){snowPos[i*3]=(Math.random()-.5)*60;snowPos[i*3+1]=Math.random()*28;snowPos[i*3+2]=(Math.random()-.5)*50;snowSpeed[i]=.6+Math.random()*1.5}
-    const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xf4fbff,size:.075,transparent:true,opacity:.72,depthWrite:false}));scene.add(snow);
-    // Heart-shaped sprite used for the wish's celebratory burst.
-    const heartCanvas=document.createElement('canvas');heartCanvas.width=64;heartCanvas.height=64;const hctx=heartCanvas.getContext('2d');hctx.translate(32,32);hctx.beginPath();for(let t=0;t<=Math.PI*2;t+=.04){const x=16*Math.pow(Math.sin(t),3),y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));t===0?hctx.moveTo(x,y):hctx.lineTo(x,y)}hctx.closePath();const hg=hctx.createRadialGradient(0,-5,2,0,0,28);hg.addColorStop(0,'#fff7dd');hg.addColorStop(.42,'#ffb3c5');hg.addColorStop(1,'#fb547d');hctx.fillStyle=hg;hctx.fill();const heartTexture=new THREE.CanvasTexture(heartCanvas);
-    function makeHearts(origin){const n=190,p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){p.set([origin.x,origin.y,origin.z],i*3);const a=Math.random()*Math.PI*2,b=Math.acos(Math.random()*2-1),speed=2.5+Math.random()*7;v.push(new THREE.Vector3(Math.sin(b)*Math.cos(a)*speed,Math.abs(Math.cos(b))*speed+1,Math.sin(b)*Math.sin(a)*speed))}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const mat=new THREE.PointsMaterial({map:heartTexture,color:0xff9bb5,size:.46,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending});const points=new THREE.Points(g,mat);scene.add(points);return{points,velocities:v,age:0}}
-    // Tiny procedural music-box melody; audio starts only after the first affirmative click.
-    const melody=[[392,1],[392,1],[392,1],[523.25,1],[523.25,1],[523.25,1],[392,1],[440,1],[392,1],[349.23,1],[329.63,2],[329.63,1],[329.63,1],[392,1],[392,1],[392,1],[440,1],[440,1],[392,1],[349.23,1],[392,2]];
-    function playNote(freq,duration){if(!audio||!freq)return;const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+duration*.88);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+duration)}
-    function nextNote(){if(!playing)return;const [freq,beats]=melody[noteIndex++%melody.length],duration=beats*.48;playNote(freq,duration);musicTimer=window.setTimeout(nextNote,duration*1000)}
-    function startMusic(){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(playing)return;playing=true;soundButton.innerHTML='♫ <span>音樂播放中</span>';soundButton.setAttribute('aria-label','關閉背景音樂');nextNote()}
-    function stopMusic(){playing=false;clearTimeout(musicTimer);soundButton.innerHTML='♫ <span>音樂關閉</span>';soundButton.setAttribute('aria-label','開啟背景音樂')}
-    soundButton.addEventListener('click',()=>playing?stopMusic():startMusic());
-    function dodge(){hint.textContent=step===1?'不給妳點 😝':'讓我去嘛 🥺';const dx=(Math.random()-.5)*110,dy=(Math.random()-.5)*44;no.style.transform=`translate(${dx}px,${dy}px)`;setTimeout(()=>{if(no.isConnected)no.style.transform=''},460)}
-    no.addEventListener('pointerenter',dodge);no.addEventListener('click',dodge);no.addEventListener('touchstart',e=>{e.preventDefault();dodge()},{passive:false});
-    yes.addEventListener('click',()=>{startMusic();hint.textContent='';no.style.transform='';if(step===1){step=2;question.textContent='是否願意讓我去妳家過夜？';}else if(step===2){step=3;question.textContent='太好了！許下妳的聖誕願望吧';choices.style.display='none';wishForm.style.display='flex';wishInput.focus()}});
-    function launchWish(){if(step!==3)return;const wish=wishInput.value.trim()||'永遠幸福快樂 ✨';step=4;overlay.classList.add('hidden');const start=new THREE.Vector3(-12,3,12),control=new THREE.Vector3(10,15,7),end=new THREE.Vector3(0,15.4,0);const comet=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshBasicMaterial({color:0xfff2bf}));comet.add(core);const glow=new THREE.PointLight(0xffd879,2.4,8);comet.add(glow);scene.add(comet);const trailGeo=new THREE.BufferGeometry(),trailPos=new Float32Array(45*3);trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));const trail=new THREE.Points(trailGeo,new THREE.PointsMaterial({color:0xffe0a0,size:.15,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(trail);flight={comet,trail,trailPos,start,control,end,progress:0,wish}}
-    document.getElementById('launch').addEventListener('click',launchWish);wishInput.addEventListener('keydown',e=>{if(e.key==='Enter')launchWish()});
-    // Gentle drag-to-orbit and wheel zoom.
-    let angle=0,zoom=29;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;angle+=(e.clientX-drag.x)*.003;camera.position.x=Math.sin(angle)*zoom;camera.position.z=Math.cos(angle)*zoom;drag.x=e.clientX;drag.y=e.clientY;camera.lookAt(0,7,0)});renderer.domElement.addEventListener('pointerup',()=>drag=null);renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(22,Math.min(39,zoom+e.deltaY*.025));camera.position.x=Math.sin(angle)*zoom;camera.position.z=Math.cos(angle)*zoom;camera.lookAt(0,7,0)},{passive:true});
-    const clock=new THREE.Clock(),target=new THREE.Vector3();
-    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),elapsed=clock.elapsedTime;treePoints.rotation.y=elapsed*.045;star.rotation.y=Math.sin(elapsed*.8)*.16;star.scale.setScalar(1+Math.sin(elapsed*2.5)*.045);starGlow.intensity=2.2+Math.sin(elapsed*2.3)*.65;
-      const sp=snow.geometry.attributes.position.array;for(let i=0;i<snowCount;i++){sp[i*3+1]-=snowSpeed[i]*dt;sp[i*3]+=Math.sin(elapsed+i)*dt*.12;if(sp[i*3+1]<-.1){sp[i*3+1]=27;sp[i*3]=(Math.random()-.5)*60}}snow.geometry.attributes.position.needsUpdate=true;
-      if(flight){const f=flight;f.progress=Math.min(1,f.progress+dt*.32);const t=f.progress,e=1-Math.pow(1-t,3),u=1-e;target.set(u*u*f.start.x+2*u*e*f.control.x+e*e*f.end.x,u*u*f.start.y+2*u*e*f.control.y+e*e*f.end.y,u*u*f.start.z+2*u*e*f.control.z+e*e*f.end.z);f.comet.position.copy(target);for(let i=44;i>0;i--)f.trailPos.set(f.trailPos.slice((i-1)*3,i*3),i*3);f.trailPos[0]=target.x;f.trailPos[1]=target.y;f.trailPos[2]=target.z;f.trail.geometry.attributes.position.needsUpdate=true;if(t>=1){scene.remove(f.comet,f.trail);f.trail.geometry.dispose();starMat.color.set(0xffffff);starGlow.intensity=7;star.scale.setScalar(1.55);heartBurst=makeHearts(f.end);wishLabel.textContent='✦　'+f.wish+'　✦';wishLabel.style.opacity='1';flight=null}}
-      if(heartBurst){const b=heartBurst;b.age+=dt;if(b.age>4){scene.remove(b.points);b.points.geometry.dispose();b.points.material.dispose();heartBurst=null}else{const p=b.points.geometry.attributes.position.array;for(let i=0;i<b.velocities.length;i++){const v=b.velocities[i];v.multiplyScalar(.987);v.y-=1.4*dt;p[i*3]+=v.x*dt;p[i*3+1]+=v.y*dt;p[i*3+2]+=v.z*dt}b.points.geometry.attributes.position.needsUpdate=true;b.points.material.opacity=Math.max(0,1-b.age/4)}}
-      if(step===4){const pos=star.getWorldPosition(target).project(camera);wishLabel.style.left=((pos.x*.5+.5)*innerWidth)+'px';wishLabel.style.top=((-pos.y*.5+.5)*innerHeight-12)+'px'}
-      renderer.render(scene,camera)}
-    window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});animate();
-  })();
-  </script>
+  <div class="caption">A WINTER NIGHT <i></i> MAKE A WISH <i></i> DECEMBER 25</div><div id="wish-label" aria-live="polite"></div>
+  <main id="overlay"><section class="card" aria-live="polite"><p class="eyebrow">A little question for you</p><div class="ornament" aria-hidden="true">✦</div><h1 id="question">是否願意跟我一起過聖誕？</h1><p id="hint"></p><div id="choices" class="actions"><button id="yes" class="choice" type="button">願意</button><button id="no" class="choice" type="button">不要</button></div><div id="wish-form"><input id="wish-input" maxlength="40" placeholder="寫下妳的聖誕願望…" aria-label="聖誕願望"><button id="launch" type="button">✧　發射許願流星</button></div><p class="footnote">MADE WITH A LITTLE CHRISTMAS MAGIC</p></section></main>
+<script>
+(()=>{'use strict';
+const host=document.getElementById('scene'),overlay=document.getElementById('overlay'),question=document.getElementById('question'),hint=document.getElementById('hint'),yes=document.getElementById('yes'),no=document.getElementById('no'),choices=document.getElementById('choices'),wishForm=document.getElementById('wish-form'),wishInput=document.getElementById('wish-input'),wishLabel=document.getElementById('wish-label'),soundButton=document.getElementById('sound');
+let step=1,playing=false,audio=null,musicTimer=0,noteIndex=0,flight=null,burst=null,angle=0,zoom=1,drag=null,starLit=false;
+// Canvas rendering is self-contained: the questions and wish flow work even without WebGL or external libraries.
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');host.appendChild(canvas);
+let w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}resize();
+const treeParticles=[];for(let i=0;i<1900;i++){const u=Math.random(),a=Math.random()*Math.PI*2;treeParticles.push({u,a,r:Math.sqrt(Math.random()),size:.5+Math.random()*1.7,hue:Math.random(),phase:Math.random()*6.28})}
+const snow=[];for(let i=0;i<170;i++)snow.push({x:Math.random(),y:Math.random(),r:.5+Math.random()*2,vy:.012+Math.random()*.04,phase:Math.random()*6.28});
+const notes=[[392,1],[392,1],[392,1],[523.25,1],[523.25,1],[523.25,1],[392,1],[440,1],[392,1],[349.23,1],[329.63,2],[329.63,1],[329.63,1],[392,1],[392,1],[392,1],[440,1],[440,1],[392,1],[349.23,1],[392,2]];
+function playNote(freq,duration){if(!audio||!freq)return;try{const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.065,now+.035);g.gain.exponentialRampToValueAtTime(.0001,now+duration*.88);o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+duration)}catch(_){}}
+function nextNote(){if(!playing)return;const [freq,beats]=notes[noteIndex++%notes.length],duration=beats*.48;playNote(freq,duration);musicTimer=setTimeout(nextNote,duration*1000)}
+function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});if(!playing){playing=true;soundButton.innerHTML='♫ <span>音樂播放中</span>';soundButton.setAttribute('aria-label','關閉背景音樂');nextNote()}}catch(_){soundButton.innerHTML='♫ <span>音樂不可用</span>'}}
+function stopMusic(){playing=false;clearTimeout(musicTimer);soundButton.innerHTML='♫ <span>音樂關閉</span>';soundButton.setAttribute('aria-label','開啟背景音樂')}
+soundButton.addEventListener('click',()=>playing?stopMusic():startMusic());
+function dodge(){hint.textContent=step===1?'不給妳點 😝':'讓我去嘛 🥺';const dx=(Math.random()-.5)*95,dy=(Math.random()-.5)*38;no.style.transform=`translate(${dx}px,${dy}px)`;setTimeout(()=>{no.style.transform=''},420)}
+no.addEventListener('pointerenter',dodge);no.addEventListener('click',dodge);no.addEventListener('touchstart',e=>{e.preventDefault();dodge()},{passive:false});
+yes.addEventListener('click',()=>{hint.textContent='';no.style.transform='';startMusic();if(step===1){step=2;question.textContent='是否願意讓我去妳家過夜？'}else if(step===2){step=3;question.textContent='太好了！許下妳的聖誕願望吧';choices.style.display='none';wishForm.style.display='flex';wishInput.focus()}});
+function launchWish(){if(step!==3)return;step=4;const wish=wishInput.value.trim()||'永遠幸福快樂 ✨';overlay.classList.add('hidden');flight={t:0,wish,trail:[]}}
+document.getElementById('launch').addEventListener('click',launchWish);wishInput.addEventListener('keydown',e=>{if(e.key==='Enter')launchWish()});
+function project(x,y,z,centerX,baseY,scale){const rot=angle*.12,rx=x*Math.cos(rot)-z*Math.sin(rot),rz=x*Math.sin(rot)+z*Math.cos(rot);const perspective=1/(1+rz*.013);return{x:centerX+rx*scale*perspective,y:baseY-y*scale*perspective,z:rz,scale:perspective}}
+function starPath(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.43:r;if(i===0)ctx.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);else ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()}
+function heart(x,y,size,color,alpha){ctx.save();ctx.translate(x,y);ctx.scale(size/32,size/32);ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-30,-9,-13,-27,0,-12);ctx.bezierCurveTo(13,-27,30,-9,0,10);ctx.fill();ctx.restore()}
+function draw(now){requestAnimationFrame(draw);const t=now*.001;ctx.clearRect(0,0,w,h);const cx=w*.5,base=h*.83,scale=Math.min(w/36,h/25)*zoom;
+// Soft snowy ground glow.
+const ground=ctx.createRadialGradient(cx,base,5,cx,base,Math.max(w,h)*.42);ground.addColorStop(0,'rgba(226,244,235,.2)');ground.addColorStop(1,'rgba(220,240,233,0)');ctx.fillStyle=ground;ctx.fillRect(0,base-25,w,h-base+25);
+// Tree particles with perspective depth and a gentle spiral shimmer.
+const drawn=[];for(const p of treeParticles){const y=.5+p.u*14.1,rad=(1-p.u)*5.05*(.28+p.r*.74),a=p.a+p.u*17+t*.07;const q=project(Math.cos(a)*rad,y,Math.sin(a)*rad,cx,base,scale);drawn.push({p,q})}drawn.sort((a,b)=>a.q.z-b.q.z);
+for(const {p,q} of drawn){const tw=.65+.35*Math.sin(t*2.1+p.phase),r=(p.size+(.7-p.u)*.7)*q.scale;let color;if(p.hue<.67)color=`rgba(${100+Math.floor(tw*70)},${205+Math.floor(tw*45)},${145+Math.floor(tw*50)},${.52+tw*.38})`;else if(p.hue<.82)color=`rgba(255,218,${130+Math.floor(tw*70)},${.65+tw*.3})`;else if(p.hue<.91)color=`rgba(244,130,148,${.6+tw*.35})`;else color=`rgba(238,249,242,${.6+tw*.4})`;ctx.beginPath();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=r*5;ctx.arc(q.x,q.y,Math.max(.45,r),0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;
+// Fine spiral garland.
+ctx.beginPath();for(let i=0;i<=500;i++){const u=i/500,y=.7+u*13.7,a=u*Math.PI*18+t*.07,rad=(1-u)*5.12,q=project(Math.cos(a)*rad,y,Math.sin(a)*rad,cx,base,scale);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.strokeStyle='rgba(153,239,196,.23)';ctx.lineWidth=1;ctx.stroke();
+// Tree-top star.
+const star=project(0,15.2,0,cx,base,scale),starR=Math.max(9,scale*.65)*(starLit?1.35:1)*(1+Math.sin(t*2.5)*.045);ctx.save();ctx.shadowColor='#ffe4a0';ctx.shadowBlur=starLit?36:20;starPath(star.x,star.y,starR);ctx.fillStyle=starLit?'#fffdf2':'#ffe6a1';ctx.fill();ctx.restore();
+// Snow.
+for(const s of snow){s.y+=s.vy*.016;s.x+=Math.sin(t+s.phase)*.00008;if(s.y>1.02){s.y=-.02;s.x=Math.random()}ctx.beginPath();ctx.fillStyle='rgba(238,248,255,.72)';ctx.arc(s.x*w,s.y*h,s.r,0,Math.PI*2);ctx.fill()}
+// Wish comet follows a curved route and trails sparkling particles.
+if(flight){flight.t=Math.min(1,flight.t+.0045);const u=flight.t,e=1-Math.pow(1-u,3),sx=-w*.32,sy=h*.72,cx1=w*.22,cy1=h*.28,ex=cx,ey=star.y;const px=(1-e)*(1-e)*sx+2*(1-e)*e*cx1+e*e*ex,py=(1-e)*(1-e)*sy+2*(1-e)*e*cy1+e*e*ey;flight.trail.unshift({x:px,y:py,life:1});flight.trail=flight.trail.slice(0,24);for(const q of flight.trail){ctx.beginPath();ctx.globalAlpha=q.life*.72;ctx.fillStyle='#ffe6a1';ctx.shadowColor='#ffcf70';ctx.shadowBlur=12;ctx.arc(q.x,q.y,2.4*q.life,0,Math.PI*2);ctx.fill();q.life*=.94}ctx.globalAlpha=1;ctx.shadowBlur=22;ctx.fillStyle='#fff7d8';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(u>=1){starLit=true;burst={x:star.x,y:star.y,age:0,parts:Array.from({length:100},()=>({a:Math.random()*Math.PI*2,v:1+Math.random()*4,size:4+Math.random()*7,color:['#ff96b5','#ffd990','#f6f1dc'][Math.floor(Math.random()*3)]}))};wishLabel.textContent='✦　'+flight.wish+'　✦';wishLabel.style.opacity='1';flight=null}}
+if(burst){burst.age+=.016;for(const p of burst.parts){const d=burst.age*p.v*28;heart(burst.x+Math.cos(p.a)*d,burst.y+Math.sin(p.a)*d,p.size,p.color,Math.max(0,1-burst.age/2.5))}if(burst.age>2.5)burst=null}
+if(step===4&&!flight){wishLabel.style.left=star.x+'px';wishLabel.style.top=(star.y-16)+'px'}
+}
+requestAnimationFrame(draw);
+// Dragging gently changes the tree's perspective without intercepting the buttons.
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,angle}});window.addEventListener('pointermove',e=>{if(drag)angle=drag.angle+(e.clientX-drag.x)*.006});window.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('wheel',e=>{zoom=Math.max(.82,Math.min(1.25,zoom-e.deltaY*.0004))},{passive:true});
+})();
+</script>
 </body>
 </html>
