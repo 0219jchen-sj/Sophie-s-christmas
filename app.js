@@ -1,5 +1,5 @@
-import * as THREE from 'https://esm.sh';
-import { OrbitControls } from 'https://esm.sh';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const AppState = {
 treeHeight: 16, treeRadius: 6.5, treeParticlesCount: 4500,
 snowCount: 1500, auroraSpeed: 0.4, isTreeSpinning: true, wishText: ""
