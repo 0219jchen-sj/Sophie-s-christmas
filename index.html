@@ -1,44 +1,194 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sophie's Christmas 🎄</title>
-    <link rel="stylesheet" href="style.css">
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://jsdelivr.net",
-            "three/addons/": "https://jsdelivr.net"
-        }
-    }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sophie's Christmas</title>
+<style>
+body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#02040a;font-family:sans-serif;user-select:none}
+#c{width:100%;height:100%;display:block}
+#ui{position:absolute;top:20px;left:20px;color:#fff;pointer-events:none;z-index:10}
+h1{margin:0 0 6px;font-size:1.4rem;letter-spacing:2px;text-shadow:0 0 10px #0fa}
+p{margin:0;font-size:.85rem;color:#aaa}
+#m-btn{position:fixed;top:20px;right:20px;z-index:150;background:rgba(15,25,45,.7);border:1px solid #0fa;color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+#ov{position:fixed;inset:0;background:rgba(2,6,18,.5);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;transition:opacity .4s}
+.card{background:rgba(15,25,45,.85);border:1px solid rgba(0,255,170,.4);box-shadow:0 15px 35px rgba(0,0,0,.6);border-radius:20px;padding:30px;text-align:center;color:#fff;max-width:340px;width:85%}
+#t{font-size:1.3rem;margin-bottom:10px;font-weight:700}
+#h{font-size:.95rem;color:#ff85a2;min-height:24px;margin-bottom:18px}
+.bg{display:flex;justify-content:center;gap:20px;min-height:46px}
+button{padding:10px 24px;border-radius:50px;border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .2s}
+#by{background:linear-gradient(135deg,#00e699,#00b377);color:#02120a}
+#bn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);position:relative}
+#wb{display:none;flex-direction:column;gap:14px}
+#wi{padding:12px;border-radius:12px;border:1px solid #ffd700;background:rgba(0,0,0,.4);color:#fff;font-size:1rem;text-align:center;outline:none}
+#bs{background:linear-gradient(135deg,#ffd700,#ffaa00);color:#1a1100}
+#sl{position:fixed;pointer-events:none;color:#fff5b8;font-weight:700;font-size:1.05rem;text-shadow:0 0 10px #ffd700,0 0 20px #ff8800;transform:translate(-50%,-180%);opacity:0;transition:opacity .8s;z-index:20;white-space:nowrap}
+</style>
+<script src="cloudflare.com"></script>
 </head>
 <body>
-    <div id="ui-layer">
-        <h1>MERRY CHRISTMAS</h1>
-        <p>拖曳旋轉視角 • 滾輪縮放</p>
-    </div>
-
-    <button id="music-toggle" title="切換背景音樂">🔇</button>
-    <div id="star-wish-label"></div>
-
-    <div id="modal-overlay">
-        <div class="modal-card" id="modal-card">
-            <div class="modal-title" id="modal-title">是否願意跟我一起過聖誕？🎄</div>
-            <div class="modal-hint" id="modal-hint"></div>
-            <div class="btn-group" id="choice-group">
-                <button id="btn-yes">願意</button>
-                <button id="btn-no">不要</button>
-            </div>
-            <div id="wish-input-box">
-                <input type="text" id="wish-input" placeholder="寫下妳的聖誕願望..." maxlength="20">
-                <button id="btn-send-wish">✨ 發射許願流星</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="canvas-container"></div>
-    <script type="module" src="app.js"></script>
+<div id="ui"><h1>MERRY CHRISTMAS</h1><p>拖曳旋轉視角 • 滾輪縮放</p></div>
+<button id="m-btn">🔇</button>
+<div id="sl"></div>
+<div id="ov">
+<div class="card">
+<div id="t">是否願意跟我一起過聖誕？🎄</div>
+<div id="h"></div>
+<div class="bg" id="cg"><button id="by">願意</button><button id="bn">不要</button></div>
+<div id="wb"><input id="wi" placeholder="寫下妳的聖誕願望..." maxlength="20"><button id="bs">✨ 發射許願流星</button></div>
+</div>
+</div>
+<div id="c"></div>
+<script>
+const S={h:16,r:6.5,tc:4500,sc:1500,w:""};
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x020612,.018);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+document.getElementById('c').appendChild(ren.domElement);
+// 簡易滑鼠/觸控旋轉與縮放
+let rotY=0,rotX=.25,dist=26,drag=false,px=0,py=0;
+const dom=ren.domElement;
+dom.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY});
+window.addEventListener('pointerup',()=>drag=false);
+window.addEventListener('pointermove',e=>{if(!drag)return;rotY-=(e.clientX-px).008;rotX=Math.max(.05,Math.min(1.2,rotX+(e.clientY-py).008));px=e.clientX;py=e.clientY});
+dom.addEventListener('wheel',e=>{dist=Math.max(10,Math.min(45,dist+e.deltaY*.02))});
+// 1. 粒子聖誕樹
+const treeG=new THREE.Group();scene.add(treeG);
+const tGeo=new THREE.BufferGeometry(),tPos=new Float32Array(S.tc3),tCol=new Float32Array(S.tc3);
+const pal=[new THREE.Color(0x00ff88),new THREE.Color(0x00cc66),new THREE.Color(0xffd700),new THREE.Color(0xff3366),new THREE.Color(0xffffff)];
+for(let i=0;i<S.tc;i++){
+const rt=i/S.tc,y=rtS.h,rd=(1-rt)S.r(.8+Math.random().3),ag=i*.45+Math.random().5;
+tPos[i3]=Math.cos(ag)rd;tPos[i3+1]=y+.5;tPos[i*3+2]=Math.sin(ag)rd;
+const c=Math.random()>.2?pal[Math.floor(Math.random()2)]:pal[2+Math.floor(Math.random()3)];
+tCol[i3]=c.r;tCol[i3+1]=c.g;tCol[i3+2]=c.b;
+}
+tGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));
+tGeo.setAttribute('color',new THREE.BufferAttribute(tCol,3));
+const tPts=new THREE.Points(tGeo,new THREE.PointsMaterial({size:.32,vertexColors:true,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+treeG.add(tPts);
+// 樹頂星
+const stSh=new THREE.Shape();
+for(let i=0;i<10;i++){const r=i%2===0?1.1:.48,a=i*Math.PI/5+Math.PI/2;i===0?stSh.moveTo(Math.cos(a)*r,Math.sin(a)*r):stSh.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
+stSh.closePath();
+const stGeo=new THREE.ExtrudeGeometry(stSh,{depth:.25,bevelEnabled:true,bevelThickness:.08,bevelSize:.08});stGeo.center();
+const stMat=new THREE.MeshBasicMaterial({color:0xffe666});
+const star=new THREE.Mesh(stGeo,stMat);star.position.set(0,S.h+1,0);treeG.add(star);
+let starT=1;
+// 2. 極光
+const auMat=new THREE.ShaderMaterial({
+uniforms:{uT:{value:0}},
+vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrixmodelViewMatrixvec4(position,1.);}',
+fragmentShader:'uniform float uT;varying vec2 vU;void main(){float w=sin(vU.x6.+uT).5+sin(vU.x13.-uT1.5).25;float b=smoothstep(.1,.5,vU.y+w.15)(1.-smoothstep(.5,.95,vU.y));float e=smoothstep(0.,.2,vU.x)(1.-smoothstep(.8,1.,vU.x));vec3 c=mix(vec3(0.,.95,.6),vec3(.45,.1,.85),smoothstep(.3,.8,vU.y+w*.1));gl_FragColor=vec4(c,be(.35+.2sin(vU.x15.+uT2.)));}',
+transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending
+});
+const au=new THREE.Mesh(new THREE.CylinderGeometry(65,65,35,64,1,true,Math.PI.6,Math.PI*.8),auMat);
+au.position.set(0,22,-10);scene.add(au);
+// 3. 雪地與飄雪
+const gGeo=new THREE.PlaneGeometry(160,160,64,64);gGeo.rotateX(-Math.PI/2);
+const gp=gGeo.attributes.position;
+for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);if(Math.hypot(x,z)>8)gp.setY(i,Math.sin(x*.1)Math.cos(z.1)*1.5)}
+gGeo.computeVertexNormals();
+scene.add(new THREE.Mesh(gGeo,new THREE.MeshStandardMaterial({color:0xddeeff,roughness:.85})));
+const tl=new THREE.PointLight(0x00ffaa,2.5,25);tl.position.set(0,3,0);scene.add(new THREE.AmbientLight(0x223355,1.5),tl);
+const sGeo=new THREE.BufferGeometry(),sPos=new Float32Array(S.sc3),sVel=new Float32Array(S.sc);
+for(let i=0;i<S.sc;i++){sPos[i3]=(Math.random()-.5)80;sPos[i3+1]=Math.random()40;sPos[i3+2]=(Math.random()-.5)*80;sVel[i]=1.5+Math.random()*2.5}
+sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+const snow=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xffffff,size:.25,transparent:true,opacity:.75}));scene.add(snow);
+// 4. 八音盒音樂
+let actx=null,playing=false,tmr=null,ni=0;
+const mBtn=document.getElementById('m-btn');
+const N={D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,R:0};
+const mel=[[N.D4,1],[N.G4,1],[N.G4,.5],[N.A4,.5],[N.G4,.5],[N.F4,.5],[N.E4,1],[N.E4,1],[N.E4,1],[N.A4,1],[N.A4,.5],[N.B4,.5],[N.A4,.5],[N.G4,.5],[N.F4,1],[N.D4,1],[N.D4,1],[N.B4,1],[N.B4,.5],[N.C5,.5],[N.B4,.5],[N.A4,.5],[N.G4,1],[N.E4,1],[N.D4,.5],[N.D4,.5],[N.E4,1],[N.A4,1],[N.F4,1],[N.G4,2],[N.R,1]];
+function playNote(f,d){
+if(!f||!actx)return;const now=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+o.type='sine';o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(.001,now);
+g.gain.exponentialRampToValueAtTime(.14,now+.02);g.gain.exponentialRampToValueAtTime(.0001,now+d1.8);
+o.connect(g);g.connect(actx.destination);o.start(now);o.stop(now+d1.8);
+}
+function nextNote(){if(!playing)return;const[f,b]=mel[ni],ms=b*460;playNote(f,ms/1000);ni=(ni+1)%mel.length;tmr=setTimeout(nextNote,ms)}
+function startMusic(){if(playing)return;if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();playing=true;mBtn.textContent='🎵';nextNote()}
+mBtn.onclick=()=>{if(playing){playing=false;mBtn.textContent='🔇';clearTimeout(tmr)}else startMusic()};
+// 5. 愛心粒子爆發
+const hc=document.createElement('canvas');hc.width=64;hc.height=64;const hctx=hc.getContext('2d');
+hctx.translate(32,32);hctx.beginPath();
+for(let t=0;t<=Math.PI2;t+=.05){const x=16Math.pow(Math.sin(t),3)1.6,y=-(13Math.cos(t)-5Math.cos(2t)-2Math.cos(3t)-Math.cos(4t))1.6;t===0?hctx.moveTo(x,y):hctx.lineTo(x,y)}
+hctx.closePath();const grd=hctx.createRadialGradient(0,-4,2,0,0,28);grd.addColorStop(0,'#fff');grd.addColorStop(.5,'rgba(255,105,180,.9)');grd.addColorStop(1,'rgba(255,20,100,0)');
+hctx.fillStyle=grd;hctx.fill();const hTex=new THREE.CanvasTexture(hc);
+const bursts=[];
+function spawnHearts(pos){
+const cnt=150,g=new THREE.BufferGeometry(),p=new Float32Array(cnt3),c=new Float32Array(cnt3),v=[];
+const hp=[new THREE.Color(0xff4d88),new THREE.Color(0xff85a2),new THREE.Color(0xffd700)];
+for(let i=0;i<cnt;i++){
+p[i3]=pos.x;p[i3+1]=pos.y;p[i3+2]=pos.z;
+const cl=hp[i%3];c[i3]=cl.r;c[i3+1]=cl.g;c[i3+2]=cl.b;
+const th=Math.random()Math.PI2,ph=Math.acos(Math.random()*2-1),sp=3.5+Math.random()*7.5;
+v.push(new THREE.Vector3(Math.sin(ph)*Math.cos(th)*sp,Math.abs(Math.cos(ph))sp1.1+1.5,Math.sin(ph)*Math.sin(th)*sp));
+}
+g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+const pts=new THREE.Points(g,new THREE.PointsMaterial({size:1.2,map:hTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+scene.add(pts);bursts.push({pts,v,age:0});
+}
+// 6. 互動流程與許願流星
+let step=1,mFly=false,mProg=0,mGrp=null,trPts=null;
+const ov=document.getElementById('ov'),tlEl=document.getElementById('t'),htEl=document.getElementById('h'),bn=document.getElementById('bn'),by=document.getElementById('by'),cg=document.getElementById('cg'),wb=document.getElementById('wb'),wi=document.getElementById('wi'),sl=document.getElementById('sl');
+function dodge(){
+bn.style.transform='translate('+(Math.random()-.5)140+'px,'+(Math.random()-.5)80+'px)';
+htEl.textContent=step===1?'不給妳點 😝':'讓我去嘛 🥺';
+}
+bn.onclick=dodge;bn.onmouseover=dodge;
+by.onclick=()=>{
+startMusic();
+if(step===1){step=2;tlEl.textContent='是否願意讓我去妳家過夜？🏠✨';htEl.textContent='';bn.style.transform='translate(0,0)'}
+else if(step===2){step=3;tlEl.textContent='太好了！許下我們的聖誕願望吧 🌠';htEl.textContent='';cg.style.display='none';wb.style.display='flex';wi.focus()}
+};
+function launch(){
+S.w=wi.value.trim()||'永遠幸福快樂 ✨';step=4;ov.style.opacity='0';setTimeout(()=>ov.style.display='none',400);
+mGrp=new THREE.Group();mGrp.add(new THREE.Mesh(new THREE.SphereGeometry(.45,16,16),new THREE.MeshBasicMaterial({color:0xffffff})));
+const tg=new THREE.BufferGeometry(),tp=new Float32Array(180);tg.setAttribute('position',new THREE.BufferAttribute(tp,3));
+for(let i=0;i<60;i++){tp[i3]=-12;tp[i3+1]=3;tp[i*3+2]=18}
+trPts=new THREE.Points(tg,new THREE.PointsMaterial({color:0xffe666,size:.4,transparent:true,opacity:.8,blending:THREE.AdditiveBlending}));
+scene.add(mGrp,trPts);mFly=true;mProg=0;
+}
+document.getElementById('bs').onclick=launch;
+wi.onkeypress=e=>{if(e.key==='Enter')launch()};
+// 主動畫迴圈
+const clk=new THREE.Clock(),p0=new THREE.Vector3(-12,3,18),p1=new THREE.Vector3(10,14,10),p2=new THREE.Vector3(0,S.h+1,0);
+function loop(){
+requestAnimationFrame(loop);const dt=clk.getDelta(),et=clk.getElapsedTime();
+cam.position.set(Math.sin(rotY)Math.cos(rotX)dist,7+Math.sin(rotX)dist,Math.cos(rotY)Math.cos(rotX)dist);
+cam.lookAt(0,7,0);
+tPts.rotation.y+=dt.25;star.rotation.y-=dt1.2;star.position.y=S.h+1+Math.sin(et2).15;
+star.scale.lerp(new THREE.Vector3(starT,starT,starT),.05);
+auMat.uniforms.uT.value=et.4;
+const sp=snow.geometry.attributes.position.array;
+for(let i=0;i<S.sc;i++){sp[i3+1]-=sVel[i]dt;sp[i3]+=Math.sin(et+i).01;if(sp[i3+1]<0)sp[i3+1]=40}
+snow.geometry.attributes.position.needsUpdate=true;
+if(mFly){
+mProg+=dt*.55;const t=Math.min(mProg,1),e=t<.5?2tt:1-Math.pow(-2t+2,2)/2;
+const x=(1-e)(1-e)p0.x+2(1-e)ep1.x+eep2.x,y=(1-e)(1-e)p0.y+2(1-e)ep1.y+eep2.y,z=(1-e)(1-e)p0.z+2(1-e)ep1.z+eep2.z;
+mGrp.position.set(x,y,z);const tp=trPts.geometry.attributes.position.array;
+for(let i=59;i>0;i--){tp[i3]=tp[(i-1)3]+(Math.random()-.5).08;tp[i3+1]=tp[(i-1)3+1]+(Math.random()-.5).08;tp[i3+2]=tp[(i-1)3+2]+(Math.random()-.5).08}
+tp[0]=x;tp[1]=y;tp[2]=z;trPts.geometry.attributes.position.needsUpdate=true;
+if(t>=1){
+mFly=false;scene.remove(mGrp,trPts);stMat.color.setHex(0xffffff);starT=1.5;
+star.add(new THREE.Mesh(new THREE.SphereGeometry(1.6,16,16),new THREE.MeshBasicMaterial({color:0xffd700,transparent:true,opacity:.35,blending:THREE.AdditiveBlending})));
+spawnHearts(p2);sl.textContent='★ '+S.w+' ★';sl.style.opacity='1';
+}
+}
+if(step===4&&!mFly){
+const wp=new THREE.Vector3();star.getWorldPosition(wp);wp.project(cam);
+sl.style.left=((wp.x.5+.5)innerWidth)+'px';sl.style.top=((-(wp.y.5)+.5)innerHeight)+'px';
+}
+for(let b=bursts.length-1;b>=0;b--){
+const bt=bursts[b];bt.age+=dt;if(bt.age>=3.2){scene.remove(bt.pts);bursts.splice(b,1);continue}
+const bp=bt.pts.geometry.attributes.position.array;
+for(let i=0;i<bt.v.length;i++){bt.v[i].multiplyScalar(.965);bt.v[i].y-=1.8dt;bp[i3]+=bt.v[i].xdt;bp[i3+1]+=bt.v[i].ydt;bp[i3+2]+=bt.v[i].zdt}
+bt.pts.geometry.attributes.position.needsUpdate=true;bt.pts.material.opacity=bt.age<1.6?1:1-(bt.age-1.6)/1.6;
+}
+ren.render(scene,cam);
+}
+window.onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
+loop();
+</script>
 </body>
 </html>
