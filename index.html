@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 粒子聖誕樹 - 浪漫互動版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="ui-layer">
+        <h1>MERRY CHRISTMAS</h1>
+        <p>拖曳旋轉視角 • 滾輪縮放</p>
+    </div>
+
+    <button id="music-toggle" title="切換背景音樂">🔇</button>
+    <div id="star-wish-label"></div>
+
+    <div id="modal-overlay">
+        <div class="modal-card" id="modal-card">
+            <div class="modal-title" id="modal-title">是否願意跟我一起過聖誕？🎄</div>
+            <div class="modal-hint" id="modal-hint"></div>
+            <div class="btn-group" id="choice-group">
+                <button id="btn-yes">願意</button>
+                <button id="btn-no">不要</button>
+            </div>
+            <div id="wish-input-box">
+                <input type="text" id="wish-input" placeholder="寫下妳的聖誕願望..." maxlength="20">
+                <button id="btn-send-wish">✨ 發射許願流星</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
